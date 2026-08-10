@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Island Engine D1 Safe Reachability Probe</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 760px; margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
+    .card { border: 1px solid #8886; border-radius: 12px; padding: 1.25rem; }
+    #status { font-weight: 700; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>D1 safe reachability probe</h1>
+    <p id="status">READY_MANUAL_CANARY</p>
+    <p>The guarded test calls only <code>passwordManager.isReauthEnabledForAction('')</code>. Its empty-action path is read-only and deterministically returns <code>false</code>.</p>
+    <button id="run-canary" type="button">Run deterministic RPC canary</button>
+    <p id="detail"></p>
+  </main>
+  <script src="./d1-safe-bridge-poc.js"></script>
+</body>
+</html>
