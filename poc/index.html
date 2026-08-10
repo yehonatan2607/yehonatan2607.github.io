@@ -19,11 +19,13 @@
 <body>
   <main class="card">
     <h1>D1 safe reachability probe</h1>
-    <p id="status">READY_MANUAL_CANARY</p>
-    <p>The guarded test calls only <code>passwordManager.isReauthEnabledForAction('')</code>. Its empty-action path is read-only and deterministically returns <code>false</code>.</p>
-    <button id="run-canary" type="button">Run deterministic RPC canary</button>
+    <p><strong>Probe version:</strong> <code>D1_SAFE_V2</code></p>
+    <p id="status">JS_NOT_STARTED</p>
+    <p>The guarded test calls only <code>runtimeInfo.getIslandDomain()</code>, an always-registered, read-only core getter. Its returned value is validated against a fixed list and then discarded; it is never displayed, logged, stored, or transmitted.</p>
+    <p>The page first checks its own message loop, then allows a short grace period for late Island injection. It sends exactly one RPC request.</p>
+    <button id="run-canary" type="button" disabled>Run core RPC canary</button>
     <p id="detail"></p>
   </main>
-  <script src="./d1-safe-bridge-poc.js"></script>
+  <script src="./d1-safe-bridge-poc.js?v=2"></script>
 </body>
 </html>
