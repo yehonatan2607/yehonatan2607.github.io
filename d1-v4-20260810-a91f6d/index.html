@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-d1-build="D1_SAFE_V4_20260810_A91F6D">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; media-src 'none'; frame-src 'self'; object-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Island Engine D1 opaque-origin validation V4</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 860px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    .card { border: 1px solid #8886; border-radius: 14px; padding: 1.4rem; }
+    #status { font-size: 1.1rem; font-weight: 750; overflow-wrap: anywhere; }
+    code, dd { overflow-wrap: anywhere; }
+    dl { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: .55rem 1rem; }
+    dt { font-weight: 650; }
+    dd { margin: 0; }
+    button { font: inherit; padding: .7rem 1rem; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    .opaque-probe-frame { position: fixed; left: -10000px; top: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
+    @media (max-width: 600px) { dl { grid-template-columns: 1fr; } dd { margin-bottom: .4rem; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>D1 opaque-origin validation V4</h1>
+    <p><strong>Build:</strong> <code>D1_SAFE_V4_20260810_A91F6D</code></p>
+    <p id="status" role="status" aria-live="polite">V4_SCRIPT_NOT_LOADED_BUILD_A91F6D</p>
+    <p id="detail">If this text does not change, the integrity-pinned V4 script was not loaded.</p>
+
+    <dl aria-label="Validation evidence">
+      <dt>Opaque child</dt>
+      <dd id="child-state">NOT_STARTED</dd>
+      <dt>Engine marker</dt>
+      <dd id="marker-state">NOT_CHECKED</dd>
+      <dt>Safe RPC requests</dt>
+      <dd id="request-count">0 observed / 1 maximum</dd>
+      <dt>Correlated responses</dt>
+      <dd id="response-count">0 correlated</dd>
+      <dt>Result handling</dt>
+      <dd id="result-handling">NO_VALUE_RECEIVED</dd>
+    </dl>
+
+    <p>The test frame is sandboxed with scripts but without same-origin permission. Its MessageEvent origin must be <code>null</code>. It can emit only one hardcoded call to <code>runtimeInfo.getIslandDomain()</code>.</p>
+    <p>The response must return from the top window with the exact session and an independent sender. The domain is checked against a fixed allowlist, then redacted and discarded. No retry, fallback, secret API, state-changing API, storage write, telemetry, or outbound connection exists in this test.</p>
+    <button id="run-canary" type="button" disabled>Run one opaque-origin core RPC</button>
+  </main>
+  <script src="./d1-safe-opaque-frame-poc.v4.a91f6d.js"
+          integrity="sha384-BYjFVhKbRc/m6+jxxVxgXPiP6ITcFl37iNCofMggXfjw3yG3MD24UmhlJ1mF1bOx"
+          crossorigin="anonymous"></script>
+</body>
+</html>

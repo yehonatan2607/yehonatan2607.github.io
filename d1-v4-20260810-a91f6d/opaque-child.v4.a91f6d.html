@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'sha384-vfS/mD2rtup4yN9q1jJrR7MIU5Wwsz+VyJXfy7zRg3o2Dx7fRZzUMDsYwdLIXSR7'; connect-src 'none'; img-src 'none'; style-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Opaque D1 child</title>
+</head>
+<body>
+<script>
+(() => {
+  'use strict';
+
+  const BUILD_ID = 'D1_SAFE_V4_20260810_A91F6D';
+  const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const PROBE_SENDER = /^d1-v4-opaque-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const frameToken = location.hash.startsWith('#frame=') ? location.hash.slice(7) : '';
+  let fired = false;
+
+  const isPlainRecord = (value) => (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  );
+
+  const hasExactKeys = (value, expected) => {
+    if (!isPlainRecord(value)) return false;
+    const actual = Object.keys(value).sort();
+    const wanted = [...expected].sort();
+    return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
+  };
+
+  const onArm = (event) => {
+    const arm = event.data;
+    if (
+      fired ||
+      event.isTrusted !== true ||
+      event.source !== parent ||
+      event.origin === 'null' ||
+      !hasExactKeys(arm, ['buildId', 'frameToken', 'kind', 'senderId', 'sessionId']) ||
+      arm.kind !== 'D1_V4_ARM_ONCE' ||
+      arm.buildId !== BUILD_ID ||
+      arm.frameToken !== frameToken ||
+      !UUID_V4.test(arm.sessionId) ||
+      !PROBE_SENDER.test(arm.senderId)
+    ) {
+      return;
+    }
+
+    fired = true;
+    window.removeEventListener('message', onArm);
+    parent.postMessage(Object.freeze({
+      sessionId: arm.sessionId,
+      senderId: arm.senderId,
+      data: Object.freeze({
+        module: 'runtimeInfo',
+        method: 'getIslandDomain',
+        parameters: Object.freeze([]),
+        type: 'runtime-rpc-message'
+      })
+    }), '*');
+  };
+
+  if (parent === window || top !== parent || !UUID_V4.test(frameToken)) return;
+  window.addEventListener('message', onArm);
+  parent.postMessage(Object.freeze({
+    kind: 'D1_V4_OPAQUE_CHILD_READY',
+    buildId: BUILD_ID,
+    frameToken
+  }), '*');
+})();
+</script>
+</body>
+</html>
