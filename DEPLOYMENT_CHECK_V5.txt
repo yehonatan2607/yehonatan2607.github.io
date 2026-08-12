@@ -1,0 +1,3 @@
+D1_FLAG_V5_20260812_C3F8A2
+
+The first line must match the build shown by the page.

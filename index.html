@@ -1,24 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-d1-build="D1_FLAG_V5_20260812_C3F8A2">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>Static control page</title>
+        content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; media-src 'none'; frame-src 'self'; object-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Island Engine synthetic flag finder V5</title>
   <style>
     :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-    body { max-width: 720px; margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
-    main { border: 1px solid #8886; border-radius: 12px; padding: 1.25rem; }
+    body { max-width: 900px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    .card { border: 1px solid #8886; border-radius: 14px; padding: 1.4rem; }
+    #status { font-size: 1.1rem; font-weight: 750; overflow-wrap: anywhere; }
+    #flag-output { border: 1px solid #8886; border-radius: 8px; min-height: 1.5rem; padding: .75rem; overflow-wrap: anywhere; }
+    code, dd { overflow-wrap: anywhere; }
+    dl { display: grid; grid-template-columns: minmax(11rem, 15rem) 1fr; gap: .55rem 1rem; }
+    dt { font-weight: 650; }
+    dd { margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+    button { font: inherit; padding: .7rem 1rem; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    .opaque-probe-frame { position: fixed; left: -10000px; top: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
+    @media (max-width: 620px) { dl { grid-template-columns: 1fr; } dd { margin-bottom: .4rem; } }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Static control page</h1>
-    <p>CONTROL_PAGE_LOADED</p>
-    <p>This page contains no JavaScript, messaging, forms, images, frames, network requests, or extension calls.</p>
+  <main class="card">
+    <h1>Island Engine synthetic flag finder V5</h1>
+    <p><strong>Build:</strong> <code>D1_FLAG_V5_20260812_C3F8A2</code></p>
+    <p id="status" role="status" aria-live="polite">V5_SCRIPT_NOT_LOADED_BUILD_C3F8A2</p>
+    <p id="detail">If this text does not change, the integrity-pinned V5 script was not loaded.</p>
+
+    <dl aria-label="Validation evidence">
+      <dt>Opaque child</dt>
+      <dd id="child-state">NOT_STARTED</dd>
+      <dt>Engine marker</dt>
+      <dd id="marker-state">NOT_CHECKED</dd>
+      <dt>RPC requests</dt>
+      <dd id="request-count">0 observed / 2 maximum</dd>
+      <dt>Synthetic candidates</dt>
+      <dd id="candidate-count">NOT_SCANNED</dd>
+      <dt>Secret reads</dt>
+      <dd id="secret-read-count">0 observed / 1 maximum</dd>
+      <dt>Result handling</dt>
+      <dd id="result-handling">NO_SECRET_RECEIVED</dd>
+    </dl>
+
+    <h2>Recovered synthetic flag</h2>
+    <p id="flag-output">NOT_RECOVERED</p>
+
+    <p>Step 1 asks only for items matching <code>https://d1-v5.invalid/</code>. It proceeds only when exactly one unshared, server-owned website-password entry has the exact title <code>D1 V5 Synthetic Flag</code> and username <code>d1-v5-canary</code>. The raw matched-item response crosses the bridge, so the page rejects any candidate that already contains known secret-bearing fields.</p>
+    <p>Step 2 reads only that one ID. It displays a value only if it has a strict synthetic flag shape: <code>FLAG{...}</code>, <code>CTF{...}</code>, or <code>ISLAND...{...}</code>. No automatic retry, bulk secret read, master-key call, storage write, clipboard action, telemetry, form, or outbound connection exists.</p>
+
+    <div class="actions">
+      <button id="scan-vault" type="button" disabled>1. Locate one synthetic entry</button>
+      <button id="read-flag" type="button" disabled>2. Read only that entry</button>
+    </div>
   </main>
+  <script src="./d1-flag-finder.v5.c3f8a2.js"
+          integrity="sha384-D1b/aQZqwhWYMutoVxy7TdwQGslOxlD6bPb9nXLMmQI38C3b9MMNWZaA5QiOlMzm"
+          crossorigin="anonymous"></script>
 </body>
 </html>

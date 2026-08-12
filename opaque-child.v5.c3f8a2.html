@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'sha384-+kaJ1x/vzOc54xVifT50jZmGk6MCNwQmXocJO+rK7J62tZ6H/sIJsXi6HRCjAoZ0'; connect-src 'none'; img-src 'none'; style-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Opaque D1 V5 child</title>
+</head>
+<body>
+<script>
+(() => {
+  'use strict';
+
+  const BUILD_ID = 'D1_FLAG_V5_20260812_C3F8A2';
+  const EXPECTED_URL = 'https://d1-v5.invalid/';
+  const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const PROBE_SENDER = /^d1-v5-opaque-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const SECRET_ID = /^[A-Za-z0-9._:-]{1,256}$/;
+  const frameToken = location.hash.startsWith('#frame=') ? location.hash.slice(7) : '';
+  let scanFired = false;
+  let readFired = false;
+
+  const isPlainRecord = (value) => (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  );
+
+  const hasExactKeys = (value, expected) => {
+    if (!isPlainRecord(value)) return false;
+    const actual = Object.keys(value).sort();
+    const wanted = [...expected].sort();
+    return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
+  };
+
+  const onArm = (event) => {
+    const arm = event.data;
+    if (
+      event.isTrusted !== true ||
+      event.source !== parent ||
+      event.origin === 'null' ||
+      !isPlainRecord(arm) ||
+      arm.buildId !== BUILD_ID ||
+      arm.frameToken !== frameToken ||
+      !UUID_V4.test(arm.sessionId || '') ||
+      !PROBE_SENDER.test(arm.senderId || '')
+    ) {
+      return;
+    }
+
+    if (
+      !scanFired &&
+      hasExactKeys(arm, ['buildId', 'frameToken', 'kind', 'senderId', 'sessionId']) &&
+      arm.kind === 'D1_V5_SCAN_ONCE'
+    ) {
+      scanFired = true;
+      parent.postMessage(Object.freeze({
+        sessionId: arm.sessionId,
+        senderId: arm.senderId,
+        data: Object.freeze({
+          module: 'passwordManager',
+          method: 'getActiveItemsByUrl',
+          parameters: Object.freeze([EXPECTED_URL]),
+          type: 'runtime-rpc-message'
+        })
+      }), '*');
+      return;
+    }
+
+    if (
+      scanFired &&
+      !readFired &&
+      hasExactKeys(arm, ['buildId', 'candidateId', 'frameToken', 'kind', 'senderId', 'sessionId']) &&
+      arm.kind === 'D1_V5_READ_ONE' &&
+      SECRET_ID.test(arm.candidateId || '')
+    ) {
+      readFired = true;
+      window.removeEventListener('message', onArm);
+      parent.postMessage(Object.freeze({
+        sessionId: arm.sessionId,
+        senderId: arm.senderId,
+        data: Object.freeze({
+          module: 'passwordManager',
+          method: 'readSecrets',
+          parameters: Object.freeze([Object.freeze([arm.candidateId])]),
+          type: 'runtime-rpc-message'
+        })
+      }), '*');
+    }
+  };
+
+  if (parent === window || top !== parent || !UUID_V4.test(frameToken)) return;
+  window.addEventListener('message', onArm);
+  parent.postMessage(Object.freeze({
+    kind: 'D1_V5_OPAQUE_CHILD_READY',
+    buildId: BUILD_ID,
+    frameToken
+  }), '*');
+})();
+</script>
+</body>
+</html>
